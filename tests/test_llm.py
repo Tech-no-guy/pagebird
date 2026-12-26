@@ -6,9 +6,9 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from aibrowse.exceptions import ConfigurationError, ExtractionError, LLMError
-from aibrowse.llm import LLMClient, parse_json_payload
-from aibrowse.types import LLMConfig
+from pagebird.exceptions import ConfigurationError, ExtractionError, LLMError
+from pagebird.llm import LLMClient, parse_json_payload
+from pagebird.types import LLMConfig
 
 
 class SampleOutput(BaseModel):

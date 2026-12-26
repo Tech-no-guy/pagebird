@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from aibrowse.cache import SelectorCache
+from pagebird.cache import SelectorCache
 
 
 def test_cache_set_get_and_persist(tmp_path: Path) -> None:

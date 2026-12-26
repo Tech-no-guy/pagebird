@@ -1,4 +1,4 @@
-"""Core data models for aibrowse."""
+"""Core data models for pagebird."""
 
 from __future__ import annotations
 

@@ -1,21 +1,20 @@
-"""aibrowse: Hybrid AI web automation and scraping built on Playwright."""
+"""pagebird: Hybrid AI web automation and scraping built on Playwright."""
 
-from aibrowse.browser import AIHelper, SmartBrowser, SmartPage
-from aibrowse.cache import SelectorCache
-from aibrowse.exceptions import (
-    AIBrowseError,
+from pagebird.browser import AIHelper, SmartBrowser, SmartPage
+from pagebird.cache import SelectorCache
+from pagebird.exceptions import (
     ConfigurationError,
     ElementNotFoundError,
     ExtractionError,
     LLMError,
+    PagebirdError,
 )
-from aibrowse.types import ActionPlan, ActionResult, DOMElement, LLMConfig, RunStats
+from pagebird.types import ActionPlan, ActionResult, DOMElement, LLMConfig, RunStats
 
 __version__ = "0.1.0"
 
 __all__ = [
     "__version__",
-    "AIBrowseError",
     "AIHelper",
     "ActionPlan",
     "ActionResult",
@@ -25,6 +24,7 @@ __all__ = [
     "ExtractionError",
     "LLMConfig",
     "LLMError",
+    "PagebirdError",
     "RunStats",
     "SelectorCache",
     "SmartBrowser",

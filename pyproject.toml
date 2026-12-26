@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "aibrowse"
+name = "pagebird"
 version = "0.1.0"
 description = "Hybrid AI web automation and scraping built on Playwright with self-healing selectors, compressed DOM context, and Pydantic structured extraction."
 readme = "README.md"
@@ -50,12 +50,12 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Tech-no-guy/aibrowse"
-Repository = "https://github.com/Tech-no-guy/aibrowse"
-Issues = "https://github.com/Tech-no-guy/aibrowse/issues"
+Homepage = "https://github.com/Tech-no-guy/pagebird"
+Repository = "https://github.com/Tech-no-guy/pagebird"
+Issues = "https://github.com/Tech-no-guy/pagebird/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/aibrowse"]
+packages = ["src/pagebird"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

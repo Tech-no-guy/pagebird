@@ -1,21 +1,21 @@
-"""Exception hierarchy for aibrowse."""
+"""Exception hierarchy for pagebird."""
 
 
-class AIBrowseError(Exception):
-    """Base exception for all aibrowse errors."""
+class PagebirdError(Exception):
+    """Base exception for all pagebird errors."""
 
 
-class ConfigurationError(AIBrowseError):
+class ConfigurationError(PagebirdError):
     """Raised when provider, model, or API key configuration is invalid."""
 
 
-class LLMError(AIBrowseError):
+class LLMError(PagebirdError):
     """Raised when the configured LLM provider returns an error or invalid output."""
 
 
-class ElementNotFoundError(AIBrowseError):
+class ElementNotFoundError(PagebirdError):
     """Raised when neither deterministic selectors nor AI fallback locate an element."""
 
 
-class ExtractionError(AIBrowseError):
+class ExtractionError(PagebirdError):
     """Raised when structured extraction fails schema validation."""

@@ -9,15 +9,15 @@ from urllib.parse import urlparse
 
 from pydantic import BaseModel
 
-from aibrowse.cache import SelectorCache
-from aibrowse.dom import (
+from pagebird.cache import SelectorCache
+from pagebird.dom import (
     extract_visible_text,
     format_elements_snapshot,
     snapshot_interactive_elements,
 )
-from aibrowse.exceptions import ElementNotFoundError
-from aibrowse.llm import LLMClient
-from aibrowse.types import ActionPlan, ActionResult, LLMConfig, RunStats
+from pagebird.exceptions import ElementNotFoundError
+from pagebird.llm import LLMClient
+from pagebird.types import ActionPlan, ActionResult, LLMConfig, RunStats
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -226,7 +226,7 @@ class SmartBrowser:
         provider: str = "openai",
         base_url: str | None = None,
         headless: bool = True,
-        cache_path: str | Path = ".aibrowse_cache.json",
+        cache_path: str | Path = ".pagebird_cache.json",
         timeout_ms: int = 5000,
     ) -> None:
         self.config = LLMConfig(

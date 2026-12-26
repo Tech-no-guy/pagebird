@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from aibrowse.types import DOMElement
+from pagebird.types import DOMElement
 
 INTERACTIVE_SNAPSHOT_JS = r"""
 (maxElements) => {

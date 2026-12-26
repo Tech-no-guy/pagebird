@@ -9,8 +9,8 @@ from typing import Any, TypeVar
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from aibrowse.exceptions import ConfigurationError, ExtractionError, LLMError
-from aibrowse.types import LLMConfig
+from pagebird.exceptions import ConfigurationError, ExtractionError, LLMError
+from pagebird.types import LLMConfig
 
 T = TypeVar("T", bound=BaseModel)
 

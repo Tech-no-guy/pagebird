@@ -6,10 +6,10 @@ from typing import Any
 import pytest
 from pydantic import BaseModel
 
-from aibrowse.browser import SmartPage
-from aibrowse.cache import SelectorCache
-from aibrowse.exceptions import ElementNotFoundError
-from aibrowse.types import ActionPlan, RunStats
+from pagebird.browser import SmartPage
+from pagebird.cache import SelectorCache
+from pagebird.exceptions import ElementNotFoundError
+from pagebird.types import ActionPlan, RunStats
 
 
 class Product(BaseModel):

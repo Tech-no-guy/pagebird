@@ -11,7 +11,7 @@ from pathlib import Path
 class SelectorCache:
     """Persist healed selectors keyed by (domain, action, intent)."""
 
-    def __init__(self, path: str | Path = ".aibrowse_cache.json") -> None:
+    def __init__(self, path: str | Path = ".pagebird_cache.json") -> None:
         self.path = Path(path)
         self._lock = threading.Lock()
         self._entries: dict[str, str] = {}

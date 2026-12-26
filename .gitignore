@@ -24,7 +24,7 @@ htmlcov/
 !.env.example
 
 # Local cache
-.aibrowse_cache.json
+.pagebird_cache.json
 
 # OS / IDE
 .DS_Store

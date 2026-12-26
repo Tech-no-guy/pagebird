@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/aibrowse
+      url: https://pypi.org/p/pagebird
     permissions:
       id-token: write
 

@@ -1,7 +1,7 @@
 """Tests for DOM compression and snapshot formatting."""
 
-from aibrowse.dom import format_elements_snapshot
-from aibrowse.types import DOMElement
+from pagebird.dom import format_elements_snapshot
+from pagebird.types import DOMElement
 
 
 def test_format_elements_snapshot_empty() -> None:

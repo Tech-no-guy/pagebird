@@ -1,10 +1,10 @@
-# aibrowse
+# pagebird
 
 **Hybrid AI web automation and scraping built on Playwright.**
 
 Write familiar, fast, Selenium/Playwright-style Python scripts—backed by **self-healing CSS selectors**, a **local selector cache**, **compressed DOM context**, and **Pydantic structured extraction** using your own LLM API key.
 
-## Why `aibrowse`?
+## Why `pagebird`?
 
 - **Zero-token fast path + AI fallback:** Normal CSS/XPath selectors run first (`0` tokens). When a site redesign breaks a selector, the LLM finds the new element from a compact interactive DOM snapshot and **caches the healed selector** locally so the next run is free again.
 - **Provider-agnostic (BYOK):** One lightweight `httpx` client works with OpenAI, Gemini, Groq, DeepSeek, OpenRouter, or local Ollama—no heavy agent framework dependencies.
@@ -15,7 +15,7 @@ Write familiar, fast, Selenium/Playwright-style Python scripts—backed by **sel
 ## Installation
 
 ```bash
-pip install aibrowse
+pip install pagebird
 playwright install chromium
 ```
 
@@ -23,7 +23,7 @@ playwright install chromium
 
 ```python
 from pydantic import BaseModel
-from aibrowse import SmartBrowser
+from pagebird import SmartBrowser
 
 
 class Product(BaseModel):
@@ -100,9 +100,9 @@ ruff check src tests
 ## Publishing to PyPI (Trusted Publishing)
 
 1. On [pypi.org](https://pypi.org/manage/account/publishing/), add a **Pending Publisher**:
-   - PyPI Project Name: `aibrowse`
+   - PyPI Project Name: `pagebird`
    - Owner: `Tech-no-guy`
-   - Repository name: `aibrowse`
+   - Repository name: `pagebird`
    - Workflow name: `publish.yml`
    - Environment name: `pypi`
 2. Push a version tag:
