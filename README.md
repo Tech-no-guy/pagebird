@@ -1,0 +1,117 @@
+# aibrowse
+
+**Hybrid AI web automation and scraping built on Playwright.**
+
+Write familiar, fast, Selenium/Playwright-style Python scripts—backed by **self-healing CSS selectors**, a **local selector cache**, **compressed DOM context**, and **Pydantic structured extraction** using your own LLM API key.
+
+## Why `aibrowse`?
+
+- **Zero-token fast path + AI fallback:** Normal CSS/XPath selectors run first (`0` tokens). When a site redesign breaks a selector, the LLM finds the new element from a compact interactive DOM snapshot and **caches the healed selector** locally so the next run is free again.
+- **Provider-agnostic (BYOK):** One lightweight `httpx` client works with OpenAI, Gemini, Groq, DeepSeek, OpenRouter, or local Ollama—no heavy agent framework dependencies.
+- **Typed structured extraction:** Extract messy pages directly into validated **Pydantic v2** models.
+- **Prompt-injection aware:** Webpage content is strictly fenced and treated as untrusted data, never instructions.
+- **Built-in observability:** Track selector hits, cache hit rate, healed selectors, and token usage with `page.stats()`.
+
+## Installation
+
+```bash
+pip install aibrowse
+playwright install chromium
+```
+
+## Quick Start
+
+```python
+from pydantic import BaseModel
+from aibrowse import SmartBrowser
+
+
+class Product(BaseModel):
+    name: str
+    price: float
+    in_stock: bool
+
+
+class Catalog(BaseModel):
+    products: list[Product]
+
+
+with SmartBrowser(
+    provider="gemini",  # openai | gemini | groq | openrouter | deepseek | ollama
+    model="gemini-2.5-flash",
+    api_key="YOUR_API_KEY",
+) as page:
+    page.goto("https://example.com/shop")
+
+    # Hybrid: tries '#old-search-btn' first, heals via cache or AI if broken.
+    page.click("#old-search-btn", fallback="the search submit button")
+
+    # Pure natural-language actions:
+    page.ai.act("dismiss the cookie banner if visible")
+    page.ai.fill("search input box", "mechanical keyboard")
+    page.ai.act("submit the search")
+
+    # Structured Pydantic extraction:
+    catalog = page.ai.extract(Catalog, hint="all product cards on page 1")
+    print(catalog.products)
+    print(page.stats())
+```
+
+### Using Local Ollama (no API key needed)
+
+```python
+with SmartBrowser(provider="ollama", model="llama3.2") as page:
+    page.goto("https://example.com")
+    page.ai.act("click the More information link")
+```
+
+### Using Any Custom OpenAI-Compatible Endpoint
+
+```python
+with SmartBrowser(
+    base_url="https://your-gateway.example.com/v1",
+    model="your-model-name",
+    api_key="YOUR_API_KEY",
+) as page:
+    ...
+```
+
+## Supported Providers
+
+| Provider | Default `base_url` |
+| :--- | :--- |
+| `openai` | `https://api.openai.com/v1` |
+| `gemini` | `https://generativelanguage.googleapis.com/v1beta/openai` |
+| `groq` | `https://api.groq.com/openai/v1` |
+| `openrouter` | `https://openrouter.ai/api/v1` |
+| `deepseek` | `https://api.deepseek.com/v1` |
+| `ollama` | `http://localhost:11434/v1` |
+
+## Development
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate  # or: source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+ruff check src tests
+```
+
+## Publishing to PyPI (Trusted Publishing)
+
+1. On [pypi.org](https://pypi.org/manage/account/publishing/), add a **Pending Publisher**:
+   - PyPI Project Name: `aibrowse`
+   - Owner: `Tech-no-guy`
+   - Repository name: `aibrowse`
+   - Workflow name: `publish.yml`
+   - Environment name: `pypi`
+2. Push a version tag:
+   ```bash
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+   GitHub Actions builds the wheel/sdist and publishes securely via OIDC—no API tokens required.
+
+## License
+
+MIT
