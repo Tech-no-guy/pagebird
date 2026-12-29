@@ -1,5 +1,10 @@
 # pagebird
 
+[![PyPI](https://img.shields.io/pypi/v/pagebird)](https://pypi.org/project/pagebird/)
+[![Python](https://img.shields.io/pypi/pyversions/pagebird)](https://pypi.org/project/pagebird/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Tech-no-guy/pagebird/blob/main/LICENSE)
+[![CI](https://github.com/Tech-no-guy/pagebird/actions/workflows/ci.yml/badge.svg)](https://github.com/Tech-no-guy/pagebird/actions/workflows/ci.yml)
+
 **Hybrid AI web automation and scraping built on Playwright.**
 
 Write familiar, fast, Selenium/Playwright-style Python scripts—backed by **self-healing CSS selectors**, a **local selector cache**, **compressed DOM context**, and **Pydantic structured extraction** using your own LLM API key.
@@ -117,21 +122,6 @@ pytest
 ruff check src tests
 ```
 
-## Publishing to PyPI (Trusted Publishing)
-
-1. On [pypi.org](https://pypi.org/manage/account/publishing/), add a **Pending Publisher**:
-   - PyPI Project Name: `pagebird`
-   - Owner: `Tech-no-guy`
-   - Repository name: `pagebird`
-   - Workflow name: `publish.yml`
-   - Environment name: `pypi`
-2. Push a version tag:
-   ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
-   GitHub Actions builds the wheel/sdist and publishes securely via OIDC—no API tokens required.
-
 ## License
 
-MIT
+MIT — see [LICENSE](https://github.com/Tech-no-guy/pagebird/blob/main/LICENSE).
