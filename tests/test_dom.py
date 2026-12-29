@@ -16,6 +16,7 @@ def test_format_elements_snapshot_compact_lines() -> None:
             input_type="search",
             placeholder="Search products",
             name="q",
+            value="laptop",
             selector='input[name="q"]',
         ),
         DOMElement(
@@ -23,11 +24,21 @@ def test_format_elements_snapshot_compact_lines() -> None:
             tag="button",
             role="button",
             text="Add to Cart",
+            disabled=True,
             selector="#add-btn",
+        ),
+        DOMElement(
+            index=2,
+            tag="input",
+            input_type="checkbox",
+            checked=True,
+            selector="#agree",
         ),
     ]
     out = format_elements_snapshot(elements)
     lines = out.splitlines()
-    assert len(lines) == 2
-    assert "[0] input type='search' placeholder='Search products' name='q'" in lines[0]
-    assert '[1] button role=\'button\' "Add to Cart"' in lines[1]
+    assert len(lines) == 3
+    assert "value='laptop'" in lines[0]
+    assert "disabled" in lines[1]
+    assert '[1] button role=\'button\' disabled "Add to Cart"' in lines[1]
+    assert "checked=true" in lines[2]

@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-29
+
+### Added
+- `page.ai.ask(question, selector=None)` for grounded natural-language Q&A over page content (`AnswerResult`).
+- `page.ai.run(goal, max_steps=8)` bounded multi-step autonomous agent loop (`AgentStep`, `AgentResult`) supporting `click`, `fill`, `press`, `done`, and `fail`.
+- `page.wait_for(selector, timeout_ms=None)` helper on `SmartPage`.
+- Scoped text extraction via `selector` parameter on `extract_visible_text()`, `page.ai.extract()`, and `page.ai.ask()`.
+- Automatic environment variable API key discovery (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`) when `api_key` is omitted.
+- Automatic retry with exponential backoff on transient LLM HTTP errors (`429`, `500`, `502`, `503`, `504`) and network failures (`max_retries=2`, `retry_backoff=0.5`).
+- `retries` and `stale_cache_evictions` counters on `RunStats`.
+
+### Improved
+- Richer DOM snapshot metadata: `DOMElement` now captures `value` (excluding password inputs), `checked`, and `disabled` states.
+- Self-healing cache eviction: if a cached selector still exists in the DOM but fails interaction (e.g., hidden or intercepted), `SmartPage` now evicts the stale entry and re-heals via AI automatically.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

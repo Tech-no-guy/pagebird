@@ -9,15 +9,27 @@ from pagebird.exceptions import (
     LLMError,
     PagebirdError,
 )
-from pagebird.types import ActionPlan, ActionResult, DOMElement, LLMConfig, RunStats
+from pagebird.types import (
+    ActionPlan,
+    ActionResult,
+    AgentResult,
+    AgentStep,
+    AnswerResult,
+    DOMElement,
+    LLMConfig,
+    RunStats,
+)
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
     "AIHelper",
     "ActionPlan",
     "ActionResult",
+    "AgentResult",
+    "AgentStep",
+    "AnswerResult",
     "ConfigurationError",
     "DOMElement",
     "ElementNotFoundError",

@@ -51,10 +51,30 @@ with SmartBrowser(
     page.ai.fill("search input box", "mechanical keyboard")
     page.ai.act("submit the search")
 
-    # Structured Pydantic extraction:
-    catalog = page.ai.extract(Catalog, hint="all product cards on page 1")
+    # Structured Pydantic extraction (optionally scoped with `selector=` to save tokens):
+    catalog = page.ai.extract(Catalog, hint="all product cards", selector="#results")
     print(catalog.products)
+
+    # Grounded Q&A over the current page:
+    ans = page.ai.ask("Is free shipping available?")
+    print(ans.answer, ans.evidence)
+
+    # Autonomous multi-step goal loop:
+    result = page.ai.run("filter by in-stock items and open the first result", max_steps=6)
+    print(result.success, result.summary)
+
     print(page.stats())
+```
+
+### Environment Variable API Keys
+
+If you omit `api_key`, `pagebird` automatically checks standard provider environment variables (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`):
+
+```python
+# Reads GEMINI_API_KEY from environment and retries transient 429/5xx errors automatically
+with SmartBrowser(provider="gemini", model="gemini-2.5-flash") as page:
+    page.goto("https://example.com")
+    page.ai.ask("What is this site about?")
 ```
 
 ### Using Local Ollama (no API key needed)

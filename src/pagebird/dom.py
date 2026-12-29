@@ -63,17 +63,25 @@ INTERACTIVE_SNAPSHOT_JS = r"""
   for (const el of candidates) {
     if (results.length >= maxElements) break;
     if (!isVisible(el)) continue;
+    const tag = el.tagName.toLowerCase();
+    const inputType = tag === 'input' ? (el.getAttribute('type') || 'text') : null;
     const text = (el.innerText || el.value || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const hasChecked = inputType === 'checkbox' || inputType === 'radio';
+    const isField = tag === 'input' || tag === 'textarea' || tag === 'select';
+    const rawValue = isField && inputType !== 'password' ? (el.value || null) : null;
     results.push({
       index: results.length,
-      tag: el.tagName.toLowerCase(),
+      tag,
       role: el.getAttribute('role') || null,
       text,
       placeholder: el.getAttribute('placeholder') || null,
       name: el.getAttribute('name') || null,
       aria_label: el.getAttribute('aria-label') || null,
       href: el.getAttribute('href') || null,
-      input_type: el.tagName.toLowerCase() === 'input' ? (el.getAttribute('type') || 'text') : null,
+      input_type: inputType,
+      value: rawValue ? String(rawValue).slice(0, 60) : null,
+      checked: hasChecked ? Boolean(el.checked) : null,
+      disabled: Boolean(el.disabled || el.getAttribute('aria-disabled') === 'true'),
       selector: buildSelector(el),
     });
   }
@@ -82,8 +90,9 @@ INTERACTIVE_SNAPSHOT_JS = r"""
 """
 
 VISIBLE_TEXT_JS = r"""
-(maxChars) => {
-  const clone = document.body ? document.body.cloneNode(true) : null;
+({ maxChars, selector }) => {
+  const root = selector ? document.querySelector(selector) : document.body;
+  const clone = root ? root.cloneNode(true) : null;
   if (!clone) return '';
   clone.querySelectorAll('script, style, noscript, svg, template').forEach(n => n.remove());
   const text = (clone.innerText || clone.textContent || '')
@@ -109,7 +118,14 @@ def snapshot_interactive_elements(page: object, max_elements: int = 120) -> list
     return [DOMElement.model_validate(item) for item in raw]
 
 
-def extract_visible_text(page: object, max_chars: int = 12000) -> str:
-    """Extract clean visible body text with scripts, styles, and SVGs stripped."""
-    text = page.evaluate(VISIBLE_TEXT_JS, max_chars)  # type: ignore[attr-defined]
+def extract_visible_text(
+    page: object, max_chars: int = 12000, selector: str | None = None
+) -> str:
+    """Extract clean visible text with scripts, styles, and SVGs stripped.
+
+    Pass `selector` to scope extraction to a specific container and save tokens.
+    """
+    text = page.evaluate(  # type: ignore[attr-defined]
+        VISIBLE_TEXT_JS, {"maxChars": max_chars, "selector": selector}
+    )
     return str(text)
