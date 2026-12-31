@@ -72,6 +72,7 @@ class LLMClient:
         self._owns_client = http_client is None
         self._client = http_client or httpx.Client(timeout=config.timeout)
         self.last_retries = 0
+        self.last_schema_repairs = 0
 
     def close(self) -> None:
         if self._owns_client:
@@ -104,34 +105,7 @@ class LLMClient:
 
         raise LLMError(f"LLM request failed ({url}): {last_error}")
 
-    def complete_json(
-        self,
-        system_prompt: str,
-        user_prompt: str,
-        schema_model: type[T],
-    ) -> tuple[T, int, int]:
-        """Call the LLM and validate its JSON response against a Pydantic model.
-
-        Returns a tuple of (validated_model, prompt_tokens, completion_tokens).
-        """
-        headers = {"Content-Type": "application/json"}
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
-
-        payload: dict[str, Any] = {
-            "model": self.config.model,
-            "temperature": self.config.temperature,
-            "max_tokens": self.config.max_tokens,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            "response_format": {"type": "json_object"},
-        }
-
-        url = f"{self.base_url}/chat/completions"
-        response = self._post_with_retry(url, headers, payload)
-
+    def _extract_response_content(self, response: httpx.Response) -> tuple[str, int, int]:
         if response.status_code >= 400:
             raise LLMError(f"LLM API returned HTTP {response.status_code}: {response.text[:300]}")
 
@@ -144,13 +118,87 @@ class LLMClient:
         usage = body.get("usage") or {}
         prompt_tokens = int(usage.get("prompt_tokens") or 0)
         completion_tokens = int(usage.get("completion_tokens") or 0)
+        return content, prompt_tokens, completion_tokens
 
-        data = parse_json_payload(content)
-        try:
-            validated = schema_model.model_validate(data)
-        except ValidationError as exc:
-            raise ExtractionError(
-                f"LLM output failed {schema_model.__name__} validation: {exc}"
-            ) from exc
+    def complete_json(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        schema_model: type[T],
+    ) -> tuple[T, int, int]:
+        """Call the LLM and validate its JSON response against a Pydantic model.
 
-        return validated, prompt_tokens, completion_tokens
+        Performs up to one self-repair retry if the model returns invalid JSON
+        or output that fails schema validation.
+
+        Returns a tuple of (validated_model, prompt_tokens, completion_tokens).
+        """
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+
+        messages: list[dict[str, str]] = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
+        url = f"{self.base_url}/chat/completions"
+        self.last_schema_repairs = 0
+        total_prompt_tokens = 0
+        total_completion_tokens = 0
+        total_retries = 0
+
+        for attempt in range(2):
+            payload: dict[str, Any] = {
+                "model": self.config.model,
+                "temperature": self.config.temperature,
+                "max_tokens": self.config.max_tokens,
+                "messages": messages,
+                "response_format": {"type": "json_object"},
+            }
+            response = self._post_with_retry(url, headers, payload)
+            total_retries += self.last_retries
+            content, prompt_tokens, completion_tokens = self._extract_response_content(response)
+            total_prompt_tokens += prompt_tokens
+            total_completion_tokens += completion_tokens
+
+            try:
+                data = parse_json_payload(content)
+                validated = schema_model.model_validate(data)
+                self.last_retries = total_retries
+                return validated, total_prompt_tokens, total_completion_tokens
+            except LLMError as exc:
+                if attempt == 1:
+                    self.last_retries = total_retries
+                    raise
+                self.last_schema_repairs += 1
+                messages.append({"role": "assistant", "content": content})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            f"Your previous response was invalid JSON ({exc}). "
+                            "Respond ONLY with a single valid JSON object matching the schema."
+                        ),
+                    }
+                )
+            except ValidationError as exc:
+                if attempt == 1:
+                    self.last_retries = total_retries
+                    raise ExtractionError(
+                        f"LLM output failed {schema_model.__name__} validation: {exc}"
+                    ) from exc
+                self.last_schema_repairs += 1
+                messages.append({"role": "assistant", "content": content})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            f"Your previous JSON failed {schema_model.__name__} validation:\n"
+                            f"{exc}\n"
+                            "Fix the errors and respond ONLY with a valid JSON object."
+                        ),
+                    }
+                )
+
+        self.last_retries = total_retries
+        raise LLMError("Failed to obtain valid structured output from model.")

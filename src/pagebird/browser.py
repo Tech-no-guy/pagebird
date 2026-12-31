@@ -76,6 +76,9 @@ class AIHelper:
         retries = getattr(self._page._llm, "last_retries", 0)
         if retries:
             self._page._stats.retries += retries
+        repairs = getattr(self._page._llm, "last_schema_repairs", 0)
+        if repairs:
+            self._page._stats.schema_repairs += repairs
 
     def locate(self, instruction: str, action: str = "click") -> str:
         """Find a robust CSS selector for an element described in plain English."""
@@ -179,6 +182,8 @@ class AIHelper:
     def run(self, goal: str, max_steps: int = 8) -> AgentResult:
         """Execute a bounded multi-step goal autonomously using interactive DOM snapshots."""
         history: list[str] = []
+        last_signature: tuple[str, str, int | None, str | None] | None = None
+        repeat_count = 0
 
         for step_num in range(1, max_steps + 1):
             elements = snapshot_interactive_elements(self._page._raw)
@@ -218,6 +223,22 @@ class AIHelper:
                     summary=step.reason or "Agent reported failure.",
                     history=history,
                 )
+
+            sig = (self._page.url, step.action, step.index, step.value)
+            if sig == last_signature:
+                repeat_count += 1
+                if repeat_count >= 2:
+                    history.append(f"abort: repeated {step.action!r} action with no progress")
+                    return AgentResult(
+                        success=False,
+                        goal=goal,
+                        steps_taken=step_num,
+                        summary="Stopped early: agent repeated the same action without progress.",
+                        history=history,
+                    )
+            else:
+                last_signature = sig
+                repeat_count = 0
 
             if step.action == "press":
                 key = step.value or "Enter"

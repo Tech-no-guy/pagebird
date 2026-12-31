@@ -122,3 +122,62 @@ def test_complete_json_validation_error() -> None:
     )
     with pytest.raises(ExtractionError):
         client.complete_json("sys", "user", SampleOutput)
+    assert client.last_schema_repairs == 1
+
+
+def test_complete_json_self_repairs_schema_error() -> None:
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            content = json.dumps({"title": "Mouse"})  # missing price
+            usage = {"prompt_tokens": 40, "completion_tokens": 10}
+        else:
+            content = json.dumps({"title": "Mouse", "price": 39.5})
+            usage = {"prompt_tokens": 60, "completion_tokens": 12}
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": content}}], "usage": usage},
+        )
+
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    client = LLMClient(
+        LLMConfig(provider="openai", model="gpt-4o-mini", api_key="test-key"),
+        http_client=http,
+    )
+    result, p_tok, c_tok = client.complete_json("sys", "user", SampleOutput)
+    assert result == SampleOutput(title="Mouse", price=39.5)
+    assert attempts == 2
+    assert client.last_schema_repairs == 1
+    assert p_tok == 100
+    assert c_tok == 22
+
+
+def test_complete_json_self_repairs_invalid_json() -> None:
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        content = (
+            "not json at all" if attempts == 1 else json.dumps({"title": "Pad", "price": 19.0})
+        )
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": content}}],
+                "usage": {"prompt_tokens": 20, "completion_tokens": 5},
+            },
+        )
+
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    client = LLMClient(
+        LLMConfig(provider="openai", model="gpt-4o-mini", api_key="test-key"),
+        http_client=http,
+    )
+    result, _, _ = client.complete_json("sys", "user", SampleOutput)
+    assert result == SampleOutput(title="Pad", price=19.0)
+    assert attempts == 2
+    assert client.last_schema_repairs == 1

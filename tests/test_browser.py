@@ -215,3 +215,15 @@ def test_ai_run_executes_multistep_goal(tmp_path: Path) -> None:
     assert ("press", "Enter") in raw.events
     assert ("click", "#buy-new") in raw.events
     assert page.stats().llm_calls == 4
+
+
+def test_ai_run_aborts_on_repeated_stuck_action(tmp_path: Path) -> None:
+    raw = FakePage({"#buy-new"})
+    llm = FakeLLM(AgentStep(action="click", index=0, reason="keep clicking"))
+    page = SmartPage(raw, llm, SelectorCache(tmp_path / "c.json"), RunStats())  # type: ignore[arg-type]
+
+    res = page.ai.run("reach checkout", max_steps=8)
+    assert res.success is False
+    assert res.steps_taken == 3
+    assert "repeated the same action" in res.summary
+    assert llm.calls == 3
