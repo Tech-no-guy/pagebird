@@ -112,15 +112,9 @@ with SmartBrowser(
 | `deepseek` | `https://api.deepseek.com/v1` |
 | `ollama` | `http://localhost:11434/v1` |
 
-## Development
+## Contributing
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate  # or: source .venv/bin/activate
-pip install -e ".[dev]"
-pytest
-ruff check src tests
-```
+Contributions are welcome! See [CONTRIBUTING.md](https://github.com/Tech-no-guy/pagebird/blob/main/CONTRIBUTING.md) for local setup and testing.
 
 ## License
 

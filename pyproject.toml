@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pagebird"
-version = "0.2.2"
+version = "0.2.3"
 description = "Hybrid AI web automation and scraping built on Playwright with self-healing selectors, compressed DOM context, and Pydantic structured extraction."
 readme = "README.md"
 license = { text = "MIT" }
